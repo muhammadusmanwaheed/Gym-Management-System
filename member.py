@@ -1,6 +1,7 @@
 import streamlit as st
 
 from database import get_connection
+from memberships import get_memberships
 
 
 def show_member_portal():
@@ -9,12 +10,12 @@ def show_member_portal():
         st.error("Member access only.")
         st.stop()
 
+    member_id = st.session_state["user_id"]  # comes from the login
     connection = get_connection()
     try:
-        # The id comes from the login, never from something the user types
         member = connection.execute(
             "SELECT full_name, username, phone FROM members WHERE id = ?",
-            (st.session_state["user_id"],),
+            (member_id,),
         ).fetchone()
     finally:
         connection.close()
@@ -27,3 +28,14 @@ def show_member_portal():
     st.text(f"Name: {member['full_name']}")
     st.text(f"Username: {member['username']}")
     st.text(f"Phone: {member['phone']}")
+
+    st.subheader("My memberships")
+    memberships = get_memberships(member_id)
+    if not memberships:
+        st.info("No membership has been assigned yet.")
+    for item in memberships:
+        with st.container(border=True):
+            st.text(f"Package: {item['package']}")
+            st.text(f"Start date: {item['start_date']}")
+            st.text(f"Expiry date: {item['expiry_date']}")
+            st.text(f"Status: {item['status']}")

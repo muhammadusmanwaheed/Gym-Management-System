@@ -1,6 +1,24 @@
 import streamlit as st
 
 from member_management import get_members, show_members_page
+from memberships import get_summary, show_memberships_page
+
+
+def show_dashboard():
+    st.title("Admin dashboard")
+    summary = get_summary()
+
+    first, second, third = st.columns(3)
+    first.metric("Total members", len(get_members()), border=True)
+    second.metric("Active members", summary["active"], border=True)
+    third.metric("Expired members", summary["expired"], border=True)
+
+    st.subheader("Expiring within 7 days")
+    if summary["renewals"]:
+        for item in summary["renewals"]:
+            st.text(f"{item['full_name']}: {item['expiry_date']}")
+    else:
+        st.info("No renewals due soon.")
 
 
 def show_admin_portal():
@@ -9,10 +27,11 @@ def show_admin_portal():
         st.error("Admin access only.")
         st.stop()
 
-    page = st.sidebar.radio("Menu", ["Dashboard", "Members"])
+    page = st.sidebar.radio("Menu", ["Dashboard", "Members", "Memberships"])
 
     if page == "Members":
         show_members_page()
+    elif page == "Memberships":
+        show_memberships_page()
     else:
-        st.title("Admin dashboard")
-        st.metric("Total members", len(get_members()), border=True)
+        show_dashboard()
