@@ -1,10 +1,8 @@
 import hashlib
 import hmac
 import os
-import sqlite3
-from getpass import getpass
 
-from database import get_connection, init_database
+from database import get_connection
 
 ITERATIONS = 600_000  # repeating the hash makes guessing slower
 
@@ -30,10 +28,15 @@ def verify_password(password, stored_hash):
     return hmac.compare_digest(new_hash, stored_hash)
 
 
-def check_new_account(username, password):
-    """Return an error message, or None if the input is valid."""
+def check_username(username):
+    """Return an error message, or None if the username is valid."""
     if not 3 <= len(username) <= 30 or not username.replace("_", "").isalnum():
         return "Username needs 3-30 letters, numbers or underscores."
+    return None
+
+
+def check_password(password):
+    """Return an error message, or None if the password is long enough."""
     if len(password) < 8:
         return "Password needs at least 8 characters."
     return None
@@ -60,12 +63,12 @@ def setup_first_admin(username, password):
     try:
         if connection.execute("SELECT id FROM admins").fetchone():
             return None
-        error = check_new_account(username, password)
+        error = check_username(username) or check_password(password)
         if error:
             return error
         if password == "CHANGE_THIS_PASSWORD":
             return "Choose your own admin password in secrets.toml."
-        with connection:  # saves automatically if there is no error
+        with connection:
             connection.execute(
                 "INSERT INTO admins (username, password_hash) VALUES (?, ?)",
                 (username, hash_password(password)),
@@ -73,38 +76,3 @@ def setup_first_admin(username, password):
         return None
     finally:
         connection.close()
-
-
-def create_member(username, password, full_name, phone):
-    """Add a member account. Return a message describing the result."""
-    error = check_new_account(username, password)
-    if error:
-        return error
-    if not full_name or not phone:
-        return "Name and phone are required."
-
-    connection = get_connection()
-    try:
-        with connection:
-            connection.execute(
-                "INSERT INTO members (username, password_hash, full_name, phone) "
-                "VALUES (?, ?, ?, ?)",
-                (username, hash_password(password), full_name, phone),
-            )
-        return "Member created."
-    except sqlite3.IntegrityError:
-        return "That username or phone number is already used."
-    finally:
-        connection.close()
-
-
-# Temporary helper to make a test member: python auth.py
-if __name__ == "__main__":
-    init_database()
-    print("Create a DEMO member for testing")
-    print(create_member(
-        input("Username: ").strip(),
-        getpass("Password (hidden while typing): "),
-        input("Full name: ").strip(),
-        input("Phone: ").strip(),
-    ))

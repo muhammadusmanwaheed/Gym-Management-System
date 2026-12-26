@@ -1,5 +1,7 @@
 import streamlit as st
 
+from member_management import get_members, show_members_page
+
 
 def show_admin_portal():
     """Admin pages. Only a logged-in admin may see them."""
@@ -7,5 +9,10 @@ def show_admin_portal():
         st.error("Admin access only.")
         st.stop()
 
-    st.title("Admin dashboard")
-    st.success("You are logged in as an admin.")
+    page = st.sidebar.radio("Menu", ["Dashboard", "Members"])
+
+    if page == "Members":
+        show_members_page()
+    else:
+        st.title("Admin dashboard")
+        st.metric("Total members", len(get_members()), border=True)
