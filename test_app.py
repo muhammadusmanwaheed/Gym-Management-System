@@ -8,7 +8,7 @@ import database
 from reminders import gym_today
 
 ADMIN_PAGES = ["Dashboard", "Members", "Memberships", "Attendance",
-               "Trainers", "Bookings", "Payments", "Reports"]
+               "Trainers", "Bookings", "Payments", "Reports", "Backup"]
 MEMBER_PAGES = ["Dashboard", "Profile", "Attendance", "Payments", "Trainers"]
 
 

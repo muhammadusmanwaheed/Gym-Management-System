@@ -1,6 +1,7 @@
 import sqlite3
 
 import streamlit as st
+from demo_data import load_demo_data
 
 from admin import show_admin_portal
 from auth import login, setup_first_admin
@@ -58,7 +59,13 @@ try:
 except sqlite3.Error as error:
     st.error(f"The database could not be set up: {error}")
     st.stop()
-
+try:
+    if st.secrets.get("DEMO_MODE", False):
+        load_demo_data(st.secrets["DEMO_PASSWORD"])
+        st.caption("University demo: sample data only. Records may reset.")
+except (FileNotFoundError, KeyError):
+    st.warning("Demo settings are missing from secrets.")
+    
 with st.sidebar:
     st.header(APP_NAME)
     st.caption(SUBTITLE)

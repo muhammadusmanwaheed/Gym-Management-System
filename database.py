@@ -1,8 +1,10 @@
 import sqlite3
 from pathlib import Path
+import os
 
 # The database file is kept in the same folder as this code
-DB_PATH = Path(__file__).parent / "gym.db"
+DB_PATH = Path(os.environ.get("GYM_DB_PATH",
+                              Path(__file__).parent / "gym.db"))
 
 # A tuple of SQL commands, one for each table or index
 TABLES = (

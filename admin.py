@@ -7,7 +7,14 @@ from memberships import show_memberships_page
 from payments import show_payments_page
 from trainers import show_bookings_page, show_trainers_page
 from reports import show_reports_page
+from backup import backup_bytes
 
+def show_backup_page():
+    st.title("Backup")
+    st.warning("This file holds member details and password hashes. "
+               "Keep it private.")
+    st.download_button("Download database backup", backup_bytes(),
+                       file_name="gym-backup.db")
 def show_admin_portal():
     """Admin pages. Only a logged-in admin may see them."""
     if st.session_state.get("role") != "admin":
@@ -23,6 +30,7 @@ def show_admin_portal():
         "Bookings": show_bookings_page,
         "Payments": show_payments_page,
         "Reports": show_reports_page,
+        "Backup": show_backup_page,
     }
     choice = st.sidebar.radio("Menu", list(pages))
     pages[choice]()
