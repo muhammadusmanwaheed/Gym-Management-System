@@ -1,5 +1,6 @@
 import streamlit as st
 
+from attendance import count_today, show_attendance_page
 from member_management import get_members, show_members_page
 from memberships import get_summary, show_memberships_page
 
@@ -8,10 +9,12 @@ def show_dashboard():
     st.title("Admin dashboard")
     summary = get_summary()
 
-    first, second, third = st.columns(3)
+    first, second = st.columns(2)
     first.metric("Total members", len(get_members()), border=True)
     second.metric("Active members", summary["active"], border=True)
+    third, fourth = st.columns(2)
     third.metric("Expired members", summary["expired"], border=True)
+    fourth.metric("Today's attendance", count_today(), border=True)
 
     st.subheader("Expiring within 7 days")
     if summary["renewals"]:
@@ -27,11 +30,15 @@ def show_admin_portal():
         st.error("Admin access only.")
         st.stop()
 
-    page = st.sidebar.radio("Menu", ["Dashboard", "Members", "Memberships"])
+    page = st.sidebar.radio(
+        "Menu", ["Dashboard", "Members", "Memberships", "Attendance"]
+    )
 
     if page == "Members":
         show_members_page()
     elif page == "Memberships":
         show_memberships_page()
+    elif page == "Attendance":
+        show_attendance_page()
     else:
         show_dashboard()
