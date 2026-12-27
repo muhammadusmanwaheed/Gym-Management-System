@@ -6,7 +6,7 @@ from member_management import show_members_page
 from memberships import show_memberships_page
 from payments import show_payments_page
 from trainers import show_bookings_page, show_trainers_page
-
+from reports import show_reports_page
 
 def show_admin_portal():
     """Admin pages. Only a logged-in admin may see them."""
@@ -22,6 +22,7 @@ def show_admin_portal():
         "Trainers": show_trainers_page,
         "Bookings": show_bookings_page,
         "Payments": show_payments_page,
+        "Reports": show_reports_page,
     }
     choice = st.sidebar.radio("Menu", list(pages))
     pages[choice]()
