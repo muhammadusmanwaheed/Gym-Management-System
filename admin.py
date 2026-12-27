@@ -4,7 +4,7 @@ from attendance import count_today, show_attendance_page
 from member_management import get_members, show_members_page
 from memberships import get_summary, show_memberships_page
 from trainers import show_bookings_page, show_trainers_page
-
+from payments import show_payment_overview, show_payments_page
 def show_dashboard():
     st.title("Admin dashboard")
     summary = get_summary()
@@ -22,7 +22,7 @@ def show_dashboard():
             st.text(f"{item['full_name']}: {item['expiry_date']}")
     else:
         st.info("No renewals due soon.")
-
+    show_payment_overview()
 
 def show_admin_portal():
     """Admin pages. Only a logged-in admin may see them."""
@@ -38,6 +38,7 @@ def show_admin_portal():
         "Attendance": show_attendance_page,
         "Trainers": show_trainers_page,
         "Bookings": show_bookings_page,
+        "Payments": show_payments_page,
     }
     choice = st.sidebar.radio("Menu", list(pages))
     pages[choice]()

@@ -4,7 +4,7 @@ from database import get_connection
 from memberships import get_memberships
 from attendance import show_member_attendance
 from trainers import show_member_trainers
-
+from payments import show_member_payments, show_member_reminders
 def show_member_portal():
     """Member pages. A member sees only their own record."""
     if st.session_state.get("role") != "member":
@@ -24,7 +24,7 @@ def show_member_portal():
     if member is None:
         st.session_state.clear()
         st.rerun()
-
+    show_member_reminders(member_id)
     st.title("My profile")
     st.text(f"Name: {member['full_name']}")
     st.text(f"Username: {member['username']}")
@@ -42,3 +42,4 @@ def show_member_portal():
             st.text(f"Status: {item['status']}")
     show_member_attendance(member_id)
     show_member_trainers(member_id)
+    show_member_payments(member_id)

@@ -76,6 +76,15 @@ TABLES = (
         CHECK ((status = 'Paid') = (paid_date IS NOT NULL)),
         UNIQUE (membership_id, due_date)
     )""",
+        """CREATE TABLE IF NOT EXISTS reminder_log (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        payment_id INTEGER NOT NULL
+            REFERENCES payments(id) ON DELETE CASCADE,
+        reminder_date TEXT NOT NULL,
+        kind TEXT NOT NULL,
+        message TEXT NOT NULL,
+        UNIQUE (payment_id, reminder_date)
+    )""",
 )
 
 
