@@ -3,6 +3,7 @@ import streamlit as st
 from database import get_connection
 from memberships import get_memberships
 from attendance import show_member_attendance
+from trainers import show_member_trainers
 
 def show_member_portal():
     """Member pages. A member sees only their own record."""
@@ -40,3 +41,4 @@ def show_member_portal():
             st.text(f"Expiry date: {item['expiry_date']}")
             st.text(f"Status: {item['status']}")
     show_member_attendance(member_id)
+    show_member_trainers(member_id)

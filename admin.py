@@ -3,7 +3,7 @@ import streamlit as st
 from attendance import count_today, show_attendance_page
 from member_management import get_members, show_members_page
 from memberships import get_summary, show_memberships_page
-
+from trainers import show_bookings_page, show_trainers_page
 
 def show_dashboard():
     st.title("Admin dashboard")
@@ -30,15 +30,14 @@ def show_admin_portal():
         st.error("Admin access only.")
         st.stop()
 
-    page = st.sidebar.radio(
-        "Menu", ["Dashboard", "Members", "Memberships", "Attendance"]
-    )
-
-    if page == "Members":
-        show_members_page()
-    elif page == "Memberships":
-        show_memberships_page()
-    elif page == "Attendance":
-        show_attendance_page()
-    else:
-        show_dashboard()
+    # A dictionary linking each menu name to its page function
+    pages = {
+        "Dashboard": show_dashboard,
+        "Members": show_members_page,
+        "Memberships": show_memberships_page,
+        "Attendance": show_attendance_page,
+        "Trainers": show_trainers_page,
+        "Bookings": show_bookings_page,
+    }
+    choice = st.sidebar.radio("Menu", list(pages))
+    pages[choice]()
