@@ -6,13 +6,15 @@ from admin import show_admin_portal
 from auth import login, setup_first_admin
 from database import init_database
 from member import show_member_portal
-
+from style import apply_style
 # Branding is kept here so it is easy to change later
 APP_NAME = "Gym Management System"
 SUBTITLE = "Gym Membership & Attendance Manager"
 
 # Must be the first Streamlit command
 st.set_page_config(page_title=APP_NAME, page_icon="🏋️", layout="wide")
+
+apply_style()
 
 
 def logout():

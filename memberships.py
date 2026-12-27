@@ -5,6 +5,7 @@ import streamlit as st
 
 from database import get_connection
 from member_management import finish, get_members
+from reminders import gym_today
 
 CURRENCY = "Rs"
 FIRST_DATE = date(2000, 1, 1)
@@ -36,7 +37,7 @@ def get_packages():
 
 def get_status(start_date, expiry_date):
     """Compare today with the dates. The expiry day is still active."""
-    today = date.today().isoformat()
+    today = gym_today().isoformat()
     if today < start_date:
         return "Upcoming"
     if today > expiry_date:
@@ -76,7 +77,7 @@ def get_summary():
 
     renewals = []
     for item in memberships:
-        days_left = (date.fromisoformat(item["expiry_date"]) - date.today()).days
+        days_left = (date.fromisoformat(item["expiry_date"]) - gym_today()).days
         if (item["status"] == "Active" and days_left <= 7
                 and item["member_id"] not in renewed):
             renewals.append(item)
@@ -224,7 +225,7 @@ def show_assign():
             format_func=lambda i: f"{members[i]['full_name']} (ID {i})",
         )
         values = membership_fields(
-            "assign", packages, None, date.today(), None
+            "assign", packages, None, gym_today(), None
         )
         submitted = st.form_submit_button("Assign membership", type="primary")
 
